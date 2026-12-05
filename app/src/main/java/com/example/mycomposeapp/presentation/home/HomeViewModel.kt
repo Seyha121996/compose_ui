@@ -3,19 +3,21 @@ package com.example.mycomposeapp.presentation.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mycomposeapp.domain.usecase.ObserveQuotesUseCase
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
 class HomeViewModel(
     observeQuotes: ObserveQuotesUseCase,
 ) : ViewModel() {
 
-    // Flow #1: emits 0, 1, 2, 3 ... once per second.
+    // Flow #1: emits 0, 1, 2, 3 ... once per second off main thread.
     private val sessionTimer: Flow<Long> = flow {
         var seconds = 0L
         while (true) {
@@ -23,7 +25,7 @@ class HomeViewModel(
             delay(1_000)
             seconds++
         }
-    }
+    }.flowOn(Dispatchers.Default)
 
     // Flow #2: a new quote every 3 seconds (from the repository).
     private val quotes: Flow<String> = observeQuotes()
