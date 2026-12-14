@@ -8,4 +8,6 @@ import com.example.mycomposeapp.domain.model.User
  */
 interface AuthRepository {
     suspend fun login(username: String, password: String): Result<User>
+    fun getSavedUser(): User?
+    fun logout()
 }

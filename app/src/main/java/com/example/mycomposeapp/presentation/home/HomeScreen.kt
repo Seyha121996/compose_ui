@@ -1,6 +1,7 @@
 package com.example.mycomposeapp.presentation.home
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -28,6 +30,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import com.example.mycomposeapp.R
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
@@ -43,7 +46,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -93,9 +98,8 @@ fun HomeScreen(
     onProfileClick: (() -> Unit)? = null,
     onLogoutClick: (() -> Unit)? = null,
 ) {
-    // Generated 20 Chat list items using a loop for "Tha Seyha"
     val fakeChatList = remember {
-        List(20) { index ->
+        List(10) { index ->
             val id = index + 1
             ChatItem(
                 id = id,
@@ -113,36 +117,52 @@ fun HomeScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                ),
+                expandedHeight = 44.dp,
+                windowInsets = TopAppBarDefaults.windowInsets,
                 title = {
-                    Column {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         Text(
                             text = "Chats",
                             fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                         )
                         Text(
-                            text = "Logged in as ${user?.username ?: "Tha Seyha"}",
+                            text = "• ${user?.username ?: "Tha Seyha"}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 },
                 actions = {
                     onProfileClick?.let { onProfile ->
-                        IconButton(onClick = onProfile) {
-                            Text("👤", style = MaterialTheme.typography.titleMedium)
+                        IconButton(
+                            onClick = onProfile,
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Text("👤", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                     onLogoutClick?.let { onLogout ->
-                        IconButton(onClick = onLogout) {
-                            Text("🚪", style = MaterialTheme.typography.titleMedium)
+                        IconButton(
+                            onClick = onLogout,
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Text("🚪", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                ),
             )
         },
     ) { innerPadding ->
@@ -243,12 +263,8 @@ fun SwitchButton(modifier: Modifier = Modifier) {
                         Color.Green,
                         Color.DarkGray
                     ),
-                    // below line is uses a default MutableInteractionSource
-                    // to handle interaction states
                     interactionSource = remember { MutableInteractionSource() }
                 )
-                // below line is used to add
-                // text to our radio buttons
                 Text(
                     text = text,
                     modifier = Modifier.padding(start = 16.dp),
@@ -299,7 +315,6 @@ private fun ChatItemRow(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Profile Avatar with Initials + Online Dot Indicator
             Box(contentAlignment = Alignment.BottomEnd) {
                 Box(
                     modifier = Modifier
@@ -384,6 +399,44 @@ private fun ChatItemRow(
                         }
                     }
                 }
+
+            }
+        }
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(20.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.icon_person),
+                contentDescription = "Feature preview",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(10.dp))
+            )
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = "Title",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Sub Title",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
