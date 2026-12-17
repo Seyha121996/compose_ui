@@ -1,4 +1,52 @@
-# Kotlin and Jetpack Compose for Flutter developers
+# Kotlin and Compose · State-driven UI
+
+Start with the wallet lab. The older four-week plan below is optional.
+
+## Session 1 · Data classes, sealed classes and Compose
+
+Open [WalletLab.kt](app/src/debug/java/com/example/mycomposeapp/practice/WalletLab.kt) in Android Studio on the debug variant. Select Split and enable Interactive Mode on WalletLab. The preview buttons simulate a server response. There is no network request.
+
+1. Tap **Fail**, then **Retry**. Notice that the error disappears when the screen returns to loading.
+2. Tap **Load 70 points**, then **Redeem 50 points**. Expect 20 points and a disabled button.
+3. Read [WalletState.kt](app/src/debug/java/com/example/mycomposeapp/practice/WalletState.kt). Trace the click from WalletEvent.Redeem through reduce to the Ready branch in WalletScreen.
+
+### Data classes hold values
+
+Member groups a name and a Rewards balance. Kotlin generates value equality and copy. Like copyWith in Dart, copy is shallow. To change the balance without changing the original member, replace the nested value.
+
+```kotlin
+val before = Member("Seyha", Rewards(70))
+val after = before.copy(rewards = before.rewards.redeem())
+check(before.rewards.points == 70)
+check(after == Member("Seyha", Rewards(20)))
+```
+
+### Sealed classes define alternatives
+
+WalletState is like a Freezed union. Loading needs no payload, Failed needs a message, and Ready needs a member. A single state cannot be both loading and failed. WalletEvent describes what happened. The reducer is a pure function that returns the next state.
+
+### Compose renders the current state
+
+WalletLab holds the state with remember. WalletScreen receives it and sends events upward, much like a BlocBuilder child with callbacks. The exhaustive when has no else, so adding a state makes the compiler point out missing UI branches.
+
+### Your challenge · First-time member
+
+Add a data object Empty to WalletState and a NoMembership event to WalletEvent. Accept it only during Loading. Add a preview button that sends it. Show “No membership yet” with a button returning to Loading. Keep the redeem button out of this state. Add a check that Redeem leaves Empty unchanged.
+
+### Run the model checks
+
+With Kotlin 2.x and a JDK installed, run from the repository root.
+
+```sh
+kotlinc app/src/debug/java/com/example/mycomposeapp/practice/Rewards.kt app/src/debug/java/com/example/mycomposeapp/practice/WalletState.kt learning/WalletCheck.kt -include-runtime -d wallet-check.jar
+java -jar wallet-check.jar
+```
+
+[Read the checks](learning/WalletCheck.kt) · [Review the balance rule](app/src/debug/java/com/example/mycomposeapp/practice/Rewards.kt)
+
+---
+
+## Optional foundation plan
 
 Build a coffee rewards card, then turn it into a small Android app. Allow 30 minutes per session. The starter lives in the debug source set so the normal app launch and release code stay unchanged.
 
